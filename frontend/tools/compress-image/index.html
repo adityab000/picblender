@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PicBlender — Free Image Compressor Online | Compress JPG & PNG</title>
+<meta name="description" content="Compress images online without quality loss. Free JPG, PNG & WebP compressor — fast, private, browser-based.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css" rel="stylesheet">
+<style>
+/* ─── TOKENS ─── */
+:root{
+  --bg:#fff;--bg-alt:#f2f2f2;--text:#13131a;
+  --text-soft:rgba(19,19,26,.78);--text-muted:rgba(19,19,26,.55);
+  --accent:#0052d9;--accent-alt:#00c6ff;
+  --gradient:linear-gradient(135deg,#005ece,#00c6ff);
+  --border:#dbe1e8;--card-bg:rgba(0,198,255,.07);--card-border:rgba(0,198,255,.35);
+  --font:"Poppins",sans-serif;--radius:12px;--radius-sm:8px;
+  --shadow:0 4px 24px rgba(0,82,217,.10);--t:.25s ease;
+}
+body.dark-theme{
+  --bg:#13131a;--bg-alt:#1e1e2e;
+  --text:rgba(255,255,255,.88);--text-soft:rgba(255,255,255,.65);--text-muted:rgba(255,255,255,.4);
+  --accent:#00c6ff;--accent-alt:#00c6ff;
+  --border:rgba(255,255,255,.12);--card-bg:rgba(0,198,255,.06);--card-border:rgba(0,198,255,.25);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);
+     min-height:100vh;line-height:1.6;transition:background var(--t),color var(--t)}
+a{text-decoration:none;color:inherit;transition:color var(--t)}
+ul{list-style:none}
+img{max-width:100%;display:block}
+
+/* ─── HEADER ─── */
+.header{background:var(--bg);position:sticky;top:0;z-index:999;
+        border-bottom:2px solid var(--accent-alt);
+        box-shadow:0 2px 12px rgba(0,198,255,.15);transition:background var(--t)}
+.navbar{display:flex;align-items:center;justify-content:space-between;
+        padding:.9rem 2rem;max-width:1280px;margin:0 auto;gap:1.5rem}
+.logo{font-size:1.55rem;font-weight:700;letter-spacing:1px;
+      background:var(--gradient);-webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;background-clip:text}
+.nav-links{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap}
+.nav-links a{font-size:.88rem;font-weight:500;padding:.38rem .85rem;
+             border-radius:50px;color:var(--text);
+             transition:background var(--t),color var(--t)}
+body.dark-theme .nav-links a{color:var(--text)}
+.nav-links a:hover,.nav-links a.active{background:var(--gradient);color:#fff;-webkit-text-fill-color:#fff}
+.nav-right{display:flex;align-items:center;gap:.6rem}
+.theme-btn{background:none;border:2px solid var(--accent-alt);border-radius:50%;
+           cursor:pointer;width:38px;height:38px;display:flex;align-items:center;
+           justify-content:center;font-size:1.1rem;color:var(--accent);
+           transition:background var(--t),color var(--t)}
+.theme-btn:hover{background:var(--gradient);color:#fff;border-color:transparent}
+.theme-btn .sun-icon{display:none}
+body.dark-theme .theme-btn .moon-icon{display:none}
+body.dark-theme .theme-btn .sun-icon{display:block}
+.menu-toggle{display:none;background:none;border:2px solid var(--accent-alt);
+             border-radius:50%;width:38px;height:38px;align-items:center;
+             justify-content:center;cursor:pointer;font-size:1.1rem;color:var(--accent)}
+
+/* ─── PAGE SHELL ─── */
+.page{max-width:1280px;margin:0 auto;padding:1.4rem 1.5rem 3rem}
+.page-heading{margin-bottom:1rem}
+.page-heading h1{font-size:1.45rem;font-weight:700}
+.page-heading p{font-size:.86rem;color:var(--text-soft);margin-top:.18rem}
+.hl{background:var(--gradient);-webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;background-clip:text;font-weight:700}
+
+/* ═══════════════════════════════════════════════════════
+   SECTION 1 — LIVE PREVIEW  (full width, on top)
+═══════════════════════════════════════════════════════ */
+.preview-card{
+  border-radius:var(--radius);
+  overflow:hidden;
+  border:2px solid var(--card-border);
+  box-shadow:var(--shadow);
+  margin-bottom:1rem;
+  background:var(--bg);
+  transition:background var(--t);
+}
+
+/* Gradient title bar */
+.preview-title-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:.5rem;
+  background:var(--gradient);
+  padding:.7rem 1.2rem;
+}
+.preview-title-left{display:flex;align-items:center;gap:.5rem;
+                    font-size:.9rem;font-weight:700;color:#fff}
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:#fff;
+           animation:pulseDot 1.6s ease-in-out infinite}
+@keyframes pulseDot{
+  0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}
+  50%{box-shadow:0 0 0 5px rgba(255,255,255,0)}
+}
+.preview-fname{font-size:.78rem;font-weight:500;color:rgba(255,255,255,.82);
+               white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:380px}
+
+/* Empty placeholder before upload */
+.preview-placeholder{
+  padding:4rem 2rem;text-align:center;color:var(--text-muted);background:var(--bg);
+  transition:background var(--t);
+}
+body.dark-theme .preview-placeholder{background:var(--bg-alt)}
+.preview-placeholder i{font-size:3rem;display:block;margin-bottom:.7rem;
+  background:var(--gradient);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text}
+.preview-placeholder p{font-size:.88rem}
+
+/* Side-by-side panes */
+.preview-sbs{display:grid;grid-template-columns:1fr 1fr}
+
+/* Each pane */
+.pane{
+  position:relative;overflow:hidden;
+  background:repeating-conic-gradient(#ebebeb 0% 25%,#f9f9f9 0% 50%) 0 0/14px 14px;
+  border-right:1px solid var(--border);
+  transition:background var(--t);
+}
+body.dark-theme .pane{
+  background:repeating-conic-gradient(#1a1a2a 0% 25%,#22223a 0% 50%) 0 0/14px 14px}
+.pane:last-child{border-right:none;border-left:2px solid var(--accent-alt)}
+
+/* Pane header */
+.pane-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.42rem .85rem;border-bottom:1.5px solid var(--border);
+  background:var(--bg-alt);transition:background var(--t);
+}
+.pane:last-child .pane-head{background:rgba(0,198,255,.09);border-bottom-color:rgba(0,198,255,.3)}
+body.dark-theme .pane:last-child .pane-head{background:rgba(0,198,255,.12)}
+.pane-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+            color:var(--text-muted);display:flex;align-items:center;gap:.28rem}
+.pane:last-child .pane-label{color:var(--accent)}
+body.dark-theme .pane:last-child .pane-label{color:var(--accent-alt)}
+.pane-kb{font-size:.72rem;font-weight:700;padding:.06rem .48rem;border-radius:50px;
+         border:1.5px solid var(--border);background:var(--bg);color:var(--text-muted)}
+.pane:last-child .pane-kb{color:var(--accent);background:rgba(0,82,217,.07);border-color:rgba(0,82,217,.2)}
+body.dark-theme .pane:last-child .pane-kb{color:var(--accent-alt);background:rgba(0,198,255,.1);border-color:rgba(0,198,255,.28)}
+
+/* Image fill */
+.pane-img{display:block;width:100%;max-height:420px;object-fit:contain;vertical-align:top}
+
+/* Spinner */
+.pane-spinner{position:absolute;inset:0;display:none;flex-direction:column;
+              align-items:center;justify-content:center;gap:.4rem;
+              background:rgba(0,0,0,.3);backdrop-filter:blur(4px);z-index:10}
+.sp-ring{width:36px;height:36px;border:3px solid rgba(255,255,255,.25);
+         border-top-color:#fff;border-radius:50%;animation:spin .65s linear infinite}
+.sp-txt{color:#fff;font-size:.72rem;font-weight:600}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Saved badge */
+.saved-badge{position:absolute;bottom:.65rem;left:50%;transform:translateX(-50%);
+             display:flex;align-items:center;gap:.22rem;
+             font-size:.74rem;font-weight:700;padding:.26rem .7rem;border-radius:50px;
+             background:rgba(10,143,82,.92);color:#fff;white-space:nowrap;z-index:5;
+             opacity:0;transition:opacity .3s;pointer-events:none;
+             box-shadow:0 2px 10px rgba(10,143,82,.4)}
+.saved-badge.show{opacity:1}
+
+/* Flash ring on update */
+@keyframes paneFlash{
+  0%{box-shadow:inset 0 0 0 3px rgba(0,198,255,.7)}
+  100%{box-shadow:inset 0 0 0 3px rgba(0,198,255,0)}
+}
+.pane-comp-flash{animation:paneFlash .45s ease forwards}
+
+/* Stats strip */
+.preview-stats{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1.5px solid var(--border);
+}
+.stat-cell{padding:.6rem .9rem;text-align:center;border-right:1px solid var(--border);
+           transition:background var(--t)}
+.stat-cell:last-child{border-right:none}
+.stat-cell.hi{background:rgba(0,198,255,.05)}
+body.dark-theme .stat-cell.hi{background:rgba(0,198,255,.09)}
+.stat-lbl{font-size:.63rem;font-weight:600;text-transform:uppercase;
+          letter-spacing:.4px;color:var(--text-muted);margin-bottom:.12rem}
+.stat-val{font-size:.94rem;font-weight:700;color:var(--text)}
+.stat-val.green{color:#0a8f52}
+body.dark-theme .stat-val.green{color:#3ddc97}
+.stat-val.blue{color:var(--accent)}
+body.dark-theme .stat-val.blue{color:var(--accent-alt)}
+
+/* ═══════════════════════════════════════════════════════
+   SECTION 2 — CONTROLS CARD  (full width, below preview)
+   All tweaks visible at once in 2 compact rows
+═══════════════════════════════════════════════════════ */
+.ctrl-card{
+  background:var(--card-bg);
+  border:2px solid var(--card-border);
+  border-radius:var(--radius);
+  padding:1rem 1.2rem;
+  display:flex;
+  flex-direction:column;
+  gap:.85rem;
+  margin-bottom:1rem;
+  transition:background var(--t);
+}
+
+/* ── Row 1: File input line ── */
+/* Single horizontal line: [icon | filename text ........] [Browse ▾] */
+.file-row{display:flex;align-items:center;gap:.65rem;width:100%}
+
+.filename-bar{
+  flex:1;min-width:0;
+  display:flex;align-items:center;gap:.55rem;
+  background:var(--bg);
+  border:2px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:.5rem .9rem;
+  cursor:default;
+  transition:border-color var(--t),background var(--t);
+  overflow:hidden;
+}
+body.dark-theme .filename-bar{background:var(--bg-alt)}
+.filename-bar.active{border-color:var(--accent-alt)}
+.filename-bar i{color:var(--accent);font-size:1.1rem;flex-shrink:0}
+body.dark-theme .filename-bar i{color:var(--accent-alt)}
+.filename-txt{font-size:.87rem;color:var(--text-muted);white-space:nowrap;
+              overflow:hidden;text-overflow:ellipsis;flex:1}
+.filename-bar.active .filename-txt{color:var(--text)}
+
+/* Browse button — wraps the hidden <input> */
+.browse-btn{
+  position:relative;overflow:hidden;flex-shrink:0;
+  display:inline-flex;align-items:center;gap:.4rem;
+  background:var(--gradient);color:#fff;
+  border:none;border-radius:var(--radius-sm);
+  padding:.52rem 1.1rem;
+  font-family:var(--font);font-size:.86rem;font-weight:600;
+  cursor:pointer;white-space:nowrap;
+  box-shadow:0 2px 10px rgba(0,82,217,.25);
+  transition:opacity var(--t);
+}
+.browse-btn:hover{opacity:.88}
+.browse-btn input[type="file"]{
+  position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+
+/* drag-over highlight on the whole file-row area */
+.file-row.drag-over .filename-bar{border-color:var(--accent);background:rgba(0,198,255,.08)}
+
+/* ── Row 2: All tweak controls side by side ── */
+.tweak-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  gap:.65rem;
+}
+
+/* Individual control group */
+.cg{display:flex;flex-direction:column;gap:.22rem}
+.cl{font-size:.7rem;font-weight:600;color:var(--accent);
+    text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+body.dark-theme .cl{color:var(--accent-alt)}
+
+/* Shared input style */
+.ci{background:var(--bg);border:none;border-radius:var(--radius-sm);
+    padding:.47rem .72rem;font-family:var(--font);font-size:.88rem;color:var(--text);
+    box-shadow:0 0 0 2px var(--accent-alt);
+    transition:box-shadow var(--t),background var(--t)}
+body.dark-theme .ci{background:var(--bg-alt)}
+.ci:focus{outline:none;box-shadow:0 0 0 2px var(--accent)}
+.ci-sm{width:88px}
+.ci-md{width:116px}
+
+/* Quality slider group grows to fill space */
+.cg-qual{flex:1;min-width:160px;max-width:280px}
+.range-row{display:flex;align-items:center;gap:.55rem}
+.range-row input[type=range]{
+  flex:1;-webkit-appearance:none;height:5px;border-radius:99px;
+  background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--fill,80%),var(--border) var(--fill,80%));
+  cursor:pointer;border:none;padding:0}
+.range-row input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:17px;height:17px;border-radius:50%;
+  background:var(--gradient);box-shadow:0 2px 8px rgba(0,82,217,.35);cursor:pointer}
+.rval{font-size:.9rem;font-weight:700;color:var(--accent);min-width:2.4ch;text-align:right}
+body.dark-theme .rval{color:var(--accent-alt)}
+
+/* Spacer pushes action buttons to right */
+.ctrl-spacer{flex:1 1 auto}
+
+/* Action buttons cluster */
+.act-btns{display:flex;align-items:center;gap:.5rem;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;gap:.38rem;cursor:pointer;border:none;
+     padding:.5rem 1.05rem;border-radius:50px;font-family:var(--font);
+     font-size:.84rem;font-weight:600;transition:opacity var(--t),transform var(--t)}
+.btn-dl{background:linear-gradient(135deg,#12b76a,#3ddc97);color:#fff;
+        box-shadow:0 3px 12px rgba(18,183,106,.3)}
+.btn-dl:hover{opacity:.88;transform:translateY(-1px)}
+.btn-dl:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn-ghost{background:var(--bg-alt);color:var(--text-soft);
+           border:1.5px solid var(--border);box-shadow:none}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ─── STRIP METADATA TOGGLE ROW ─── */
+.meta-row{
+  display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;
+  padding:.62rem 1rem;
+  background:linear-gradient(135deg,rgba(247,144,9,.07),rgba(253,186,116,.07));
+  border:1.5px solid rgba(247,144,9,.3);
+  border-radius:var(--radius-sm);
+  transition:background var(--t);
+}
+body.dark-theme .meta-row{background:linear-gradient(135deg,rgba(247,144,9,.12),rgba(253,186,116,.08))}
+.meta-row.active{
+  background:linear-gradient(135deg,rgba(18,183,106,.09),rgba(61,220,151,.07));
+  border-color:rgba(18,183,106,.35);
+}
+body.dark-theme .meta-row.active{background:linear-gradient(135deg,rgba(18,183,106,.13),rgba(61,220,151,.09))}
+.meta-tog-wrap{display:flex;align-items:center;gap:.55rem;flex-shrink:0}
+.meta-icon{font-size:1.05rem;background:linear-gradient(135deg,#f79009,#fdb462);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.meta-row.active .meta-icon{background:linear-gradient(135deg,#12b76a,#3ddc97);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.meta-label{font-size:.8rem;font-weight:700;color:#b45309;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+body.dark-theme .meta-label{color:#fdb462}
+.meta-row.active .meta-label{color:#0a8f52}
+body.dark-theme .meta-row.active .meta-label{color:#3ddc97}
+.meta-desc{font-size:.76rem;color:var(--text-muted);flex:1;min-width:160px}
+.meta-badge{
+  display:inline-flex;align-items:center;gap:.25rem;
+  font-size:.72rem;font-weight:700;padding:.18rem .6rem;border-radius:99px;
+  background:rgba(247,144,9,.12);color:#b45309;border:1px solid rgba(247,144,9,.25);
+  transition:all var(--t);white-space:nowrap;
+}
+body.dark-theme .meta-badge{color:#fdb462;background:rgba(247,144,9,.15);border-color:rgba(247,144,9,.3)}
+.meta-row.active .meta-badge{
+  background:rgba(18,183,106,.14);color:#0a8f52;border-color:rgba(18,183,106,.28);
+}
+body.dark-theme .meta-row.active .meta-badge{color:#3ddc97;background:rgba(18,183,106,.15)}
+
+/* ─── SMART TARGET ─── */
+.smart-target-row{
+  display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;
+  padding:.75rem 1rem;
+  background:linear-gradient(135deg,rgba(0,82,217,.07),rgba(0,198,255,.07));
+  border:1.5px solid rgba(0,198,255,.35);
+  border-radius:var(--radius-sm);
+  transition:background var(--t);
+}
+body.dark-theme .smart-target-row{background:linear-gradient(135deg,rgba(0,82,217,.14),rgba(0,198,255,.10))}
+.st-toggle-wrap{display:flex;align-items:center;gap:.55rem;flex-shrink:0}
+.st-label{font-size:.8rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+body.dark-theme .st-label{color:var(--accent-alt)}
+.st-icon{font-size:1.1rem;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+/* Toggle switch */
+.tog{position:relative;display:inline-block;width:40px;height:22px;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0}
+.tog-slider{position:absolute;inset:0;background:var(--border);border-radius:99px;cursor:pointer;transition:background var(--t)}
+.tog-slider:before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .2s ease}
+.tog input:checked + .tog-slider{background:var(--gradient)}
+.tog input:checked + .tog-slider:before{transform:translateX(18px)}
+/* Target inputs (hidden when toggle off) */
+.st-inputs{display:none;align-items:center;gap:.5rem;flex-wrap:wrap}
+.st-inputs.visible{display:flex}
+.st-size-wrap{display:flex;align-items:center;gap:.35rem}
+.st-inp{
+  width:80px;background:var(--bg);border:none;border-radius:var(--radius-sm);
+  padding:.42rem .65rem;font-family:var(--font);font-size:.88rem;font-weight:600;
+  color:var(--text);box-shadow:0 0 0 2px var(--accent-alt);
+  transition:box-shadow var(--t),background var(--t);
+}
+body.dark-theme .st-inp{background:var(--bg-alt)}
+.st-inp:focus{outline:none;box-shadow:0 0 0 2px var(--accent)}
+.st-unit{font-size:.82rem;font-weight:600;color:var(--text-soft)}
+.btn-st-run{
+  display:inline-flex;align-items:center;gap:.38rem;
+  background:var(--gradient);color:#fff;border:none;border-radius:50px;
+  padding:.44rem 1rem;font-family:var(--font);font-size:.82rem;font-weight:700;
+  cursor:pointer;box-shadow:0 2px 10px rgba(0,82,217,.25);
+  transition:opacity var(--t),transform var(--t);white-space:nowrap;
+}
+.btn-st-run:hover{opacity:.88;transform:translateY(-1px)}
+.btn-st-run:disabled{opacity:.4;cursor:not-allowed;transform:none}
+/* Status area */
+.st-status{display:none;align-items:center;gap:.55rem;flex-wrap:wrap}
+.st-status.visible{display:flex}
+.st-bar-wrap{width:140px;height:6px;background:var(--border);border-radius:99px;overflow:hidden;flex-shrink:0}
+.st-bar{height:100%;width:0%;background:var(--gradient);border-radius:99px;transition:width .15s ease}
+.st-msg{font-size:.78rem;color:var(--text-soft);white-space:nowrap}
+.st-result{display:none;align-items:center;gap:.4rem;font-size:.8rem;font-weight:700;flex-wrap:wrap}
+.st-result.visible{display:flex}
+.st-result .tag{
+  padding:.18rem .6rem;border-radius:99px;font-size:.76rem;font-weight:700;
+}
+.tag-ok{background:rgba(18,183,106,.15);color:#12b76a;border:1px solid rgba(18,183,106,.3)}
+.tag-warn{background:rgba(247,144,9,.15);color:#f79009;border:1px solid rgba(247,144,9,.3)}
+.tag-err{background:rgba(240,68,56,.12);color:#f04438;border:1px solid rgba(240,68,56,.25)}
+
+
+/* ─── FILE CARDS (batch) ─── */
+#fileList{display:flex;flex-direction:column;gap:.55rem;margin-top:.2rem}
+.file-card{background:var(--card-bg);border:1px solid var(--card-border);
+           border-radius:var(--radius-sm);padding:.7rem .9rem;
+           display:grid;grid-template-columns:40px 1fr auto;
+           align-items:center;gap:.6rem;
+           transition:box-shadow var(--t),border-color var(--t);animation:fadeUp .22s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.file-card:hover{box-shadow:var(--shadow);border-color:var(--accent-alt)}
+.file-card.active-card{border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,82,217,.15)}
+body.dark-theme .file-card.active-card{box-shadow:0 0 0 2px rgba(0,198,255,.18)}
+.file-thumb{width:40px;height:40px;border-radius:var(--radius-sm);
+            object-fit:cover;border:1px solid var(--card-border);background:var(--bg-alt)}
+.file-meta{min-width:0}
+.file-name{font-weight:600;font-size:.82rem;white-space:nowrap;overflow:hidden;
+           text-overflow:ellipsis;color:var(--text)}
+.file-stats{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.18rem}
+.badge{display:inline-flex;align-items:center;gap:.18rem;background:var(--bg-alt);
+       border-radius:5px;padding:.07rem .4rem;font-size:.7rem;font-weight:500;
+       color:var(--text-soft);border:1px solid var(--border)}
+.badge.green{background:rgba(18,183,106,.12);color:#0a8f52;border-color:rgba(18,183,106,.2)}
+.badge.blue{background:rgba(0,82,217,.1);color:var(--accent);border-color:rgba(0,82,217,.2)}
+body.dark-theme .badge.blue{color:var(--accent-alt)}
+body.dark-theme .badge.green{color:#3ddc97}
+.file-actions{display:flex;gap:.3rem}
+.icon-btn{width:32px;height:32px;border-radius:var(--radius-sm);
+          border:1.5px solid var(--border);background:var(--bg);
+          color:var(--text-soft);display:flex;align-items:center;
+          justify-content:center;cursor:pointer;font-size:.9rem;transition:all var(--t)}
+.icon-btn:hover{background:var(--gradient);color:#fff;border-color:transparent}
+.icon-btn.dl:hover{background:linear-gradient(135deg,#12b76a,#3ddc97)}
+.prog-wrap{height:2px;background:var(--border);border-radius:99px;
+           overflow:hidden;grid-column:1/-1;margin-top:.1rem}
+.prog-bar{height:100%;background:var(--gradient);border-radius:99px;transition:width .5s ease}
+
+/* ─── INFO & FOOTER ─── */
+.tool-info{max-width:1280px;margin:1.5rem auto 2.5rem;padding:0 1.5rem}
+.about-tool,.how-tool,.why-tool,.features-tool{padding:1.2rem 1.5rem;border-radius:var(--radius);margin:.65rem 0}
+.about-tool{background:rgba(0,198,255,.08)}.how-tool{background:rgba(0,82,217,.06)}
+.why-tool{background:rgba(0,198,255,.08)}.features-tool{background:rgba(0,82,217,.06)}
+body.dark-theme .about-tool{background:rgba(0,198,255,.07)}
+body.dark-theme .how-tool{background:rgba(0,82,217,.1)}
+body.dark-theme .why-tool{background:rgba(0,198,255,.07)}
+body.dark-theme .features-tool{background:rgba(0,82,217,.1)}
+.tool-info h2{color:var(--accent);font-size:1rem;font-weight:700;margin-bottom:.45rem;
+              display:flex;align-items:center;gap:.4rem}
+body.dark-theme .tool-info h2{color:var(--accent-alt)}
+.tool-info p{color:var(--text-soft);font-size:.88rem;line-height:1.7;margin-bottom:.35rem}
+.tool-info ul{margin-left:1.4rem}
+.tool-info ul li{color:var(--text-soft);font-size:.88rem;line-height:1.8;list-style:disc}
+.footer{text-align:center;padding:2rem 1.5rem;background:var(--bg-alt);
+        border-top:2px solid var(--accent-alt);margin-top:3rem;
+        font-size:.88rem;color:var(--text-muted);line-height:1.9;transition:background var(--t)}
+.footer a{color:var(--accent);font-weight:600}
+.footer a:hover{color:var(--accent-alt)}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  .preview-stats{grid-template-columns:1fr 1fr}
+  .stat-cell:nth-child(2){border-right:none}
+  .stat-cell:nth-child(3){border-top:1px solid var(--border);border-right:1px solid var(--border)}
+  .stat-cell:nth-child(4){border-top:1px solid var(--border)}
+  .pane-img{max-height:300px}
+  .ci-sm{width:76px}
+  .ci-md{width:100px}
+}
+@media(max-width:640px){
+  .navbar{padding:.75rem 1rem}
+  .nav-links{display:none;flex-direction:column;position:fixed;top:62px;left:0;right:0;
+             background:var(--bg);border-bottom:2px solid var(--accent-alt);
+             padding:.7rem 1rem;gap:.3rem;z-index:900;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+  .nav-links.open{display:flex}
+  .menu-toggle{display:flex}
+  .preview-sbs{grid-template-columns:1fr}
+  .pane:last-child{border-left:none;border-top:2px solid var(--accent-alt)}
+  .pane-img{max-height:240px}
+  .tweak-row{flex-direction:column;align-items:stretch}
+  .ctrl-spacer{display:none}
+  .cg-qual{max-width:100%}
+  .logo{font-size:1.3rem}
+  .page{padding:1rem 1rem 3rem}
+}
+</style>
+<!-- Auth guard -->
+<script>
+  if (!localStorage.getItem("pb-auth")) {
+    window.location.replace("../../../login.html");
+  }
+</script>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <nav class="navbar">
+    <a href="../../../index.html"><span class="logo">PicBlender</span></a>
+    <div class="nav-links" id="nav-links">
+      <a href="index.html" class="active">Compress</a>
+      <a href="../convert-image/index.html">Convert</a>
+      <a href="../resize-image/index.html">Resize</a>
+      <a href="../image-to-pdf/index.html">Image → PDF</a>
+    </div>
+    <div class="nav-right">
+      <button class="theme-btn" id="theme-btn" aria-label="Toggle theme">
+        <i class="ri-sun-line sun-icon"></i>
+        <i class="ri-moon-line moon-icon"></i>
+      </button>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Menu">
+        <i class="ri-menu-3-line"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<!-- PAGE -->
+<div class="page">
+
+  <div class="page-heading">
+    <h1>Free Online Image <span class="hl">Compressor</span></h1>
+    <p>Live preview updates instantly as you tweak any setting below.</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SECTION 1 — LIVE PREVIEW (full width, top)
+  ══════════════════════════════════════════ -->
+  <div class="preview-card">
+
+    <!-- Title bar -->
+    <div class="preview-title-bar">
+      <div class="preview-title-left">
+        <div class="pulse-dot"></div>
+        <i class="ri-live-line"></i>
+        Live Preview
+      </div>
+      <span class="preview-fname" id="liveFilename">No file selected</span>
+    </div>
+
+    <!-- Placeholder (hidden after upload) -->
+    <div class="preview-placeholder" id="previewPlaceholder">
+      <i class="ri-image-2-line"></i>
+      <p>Select an image using the bar below — before &amp; after will appear here instantly</p>
+    </div>
+
+    <!-- Side-by-side images (shown after upload) -->
+    <div class="preview-sbs" id="previewSbs" style="display:none">
+
+      <!-- Original -->
+      <div class="pane" id="paneOrig">
+        <div class="pane-head">
+          <span class="pane-label"><i class="ri-image-line"></i> Original</span>
+          <span class="pane-kb" id="origKB">—</span>
+        </div>
+        <img class="pane-img" id="liveOrigImg" alt="Original">
+      </div>
+
+      <!-- Compressed (live-updating) -->
+      <div class="pane" id="liveCompPane">
+        <div class="pane-head">
+          <span class="pane-label"><i class="ri-sparkling-line"></i> Compressed</span>
+          <span class="pane-kb" id="compKB">—</span>
+        </div>
+        <img class="pane-img" id="liveCompImg" alt="Compressed">
+        <div class="pane-spinner" id="liveSpinner">
+          <div class="sp-ring"></div>
+          <span class="sp-txt">Updating…</span>
+        </div>
+        <div class="saved-badge" id="liveSavedBadge">
+          <i class="ri-arrow-down-line"></i><span id="liveSavedText">—</span>
+        </div>
+      </div>
+
+    </div><!-- /preview-sbs -->
+
+    <!-- Stats strip (shown after upload) -->
+    <div class="preview-stats" id="previewStats" style="display:none">
+      <div class="stat-cell">
+        <div class="stat-lbl">Original Size</div>
+        <div class="stat-val" id="liveOrigKBStat">—</div>
+      </div>
+      <div class="stat-cell hi">
+        <div class="stat-lbl">Compressed Size</div>
+        <div class="stat-val blue" id="liveCompKBStat">—</div>
+      </div>
+      <div class="stat-cell hi">
+        <div class="stat-lbl">Space Saved</div>
+        <div class="stat-val green" id="liveSaved">—</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-lbl">Output Dimensions</div>
+        <div class="stat-val" id="liveDims">—</div>
+      </div>
+    </div>
+
+  </div><!-- /preview-card -->
+
+  <!-- ══════════════════════════════════════════
+       SECTION 2 — CONTROLS (wide, below preview)
+       Row 1: file input line
+       Row 2: all tweaks side by side
+  ══════════════════════════════════════════ -->
+  <div class="ctrl-card">
+
+    <!-- Row 1: filename bar + Browse button -->
+    <div class="file-row" id="fileRow">
+      <div class="filename-bar" id="filenameBar">
+        <i class="ri-image-line"></i>
+        <span class="filename-txt" id="filenameTxt">No file chosen — drop an image here or click Browse</span>
+      </div>
+      <label class="browse-btn">
+        <i class="ri-folder-open-line"></i> Browse
+        <input type="file" id="fileInput" multiple accept="image/*">
+      </label>
+    </div>
+
+    <!-- Row 2: all tweak controls + action buttons -->
+    <div class="tweak-row">
+
+      <!-- Quality -->
+      <div class="cg cg-qual">
+        <label class="cl">Quality — <span id="qualityValue">80</span>%</label>
+        <div class="range-row">
+          <input type="range" id="quality" min="1" max="100" step="1" value="80">
+          <span class="rval" id="qualityBig">80</span>
+        </div>
+      </div>
+
+      <!-- Max Width -->
+      <div class="cg">
+        <label class="cl">Max W (px)</label>
+        <input type="number" id="maxWidth" class="ci ci-sm" value="1920" min="1">
+      </div>
+
+      <!-- Max Height -->
+      <div class="cg">
+        <label class="cl">Max H (px)</label>
+        <input type="number" id="maxHeight" class="ci ci-sm" value="1920" min="1">
+      </div>
+
+      <!-- Format -->
+      <div class="cg">
+        <label class="cl">Format</label>
+        <select id="format" class="ci ci-md">
+          <option value="image/jpeg">JPEG</option>
+          <option value="image/webp">WebP</option>
+          <option value="image/png">PNG</option>
+        </select>
+      </div>
+
+      <div class="ctrl-spacer"></div>
+
+      <!-- Download + Clear -->
+      <div class="act-btns">
+        <button class="btn btn-dl" id="liveDlBtn" disabled>
+          <i class="ri-download-2-line"></i> Download
+        </button>
+        <button class="btn btn-ghost" id="clearBtn" style="display:none">
+          <i class="ri-delete-bin-line"></i> Clear
+        </button>
+      </div>
+
+    </div><!-- /tweak-row -->
+
+    <!-- ══ STRIP METADATA ROW ══ -->
+    <div class="meta-row" id="metaRow">
+      <div class="meta-tog-wrap">
+        <i class="ri-shield-keyhole-line meta-icon"></i>
+        <span class="meta-label">Strip Metadata</span>
+        <label class="tog">
+          <input type="checkbox" id="metaToggle">
+          <span class="tog-slider"></span>
+        </label>
+      </div>
+      <span class="meta-desc">Remove EXIF, GPS location, camera info &amp; ICC profiles from output</span>
+      <span class="meta-badge" id="metaBadge"><i class="ri-map-pin-line"></i> Metadata kept</span>
+    </div><!-- /meta-row -->
+
+    <!-- ══ SMART TARGET ROW ══ -->
+    <div class="smart-target-row" id="smartTargetRow">
+
+      <!-- Toggle -->
+      <div class="st-toggle-wrap">
+        <i class="ri-target-line st-icon"></i>
+        <span class="st-label">Smart Target</span>
+        <label class="tog">
+          <input type="checkbox" id="stToggle">
+          <span class="tog-slider"></span>
+        </label>
+      </div>
+
+      <!-- Target size inputs (shown when toggled on) -->
+      <div class="st-inputs" id="stInputs">
+        <div class="st-size-wrap">
+          <input type="number" class="st-inp" id="stTargetKB" value="200" min="1" max="99999">
+          <span class="st-unit">KB max</span>
+        </div>
+        <button class="btn-st-run" id="stRunBtn">
+          <i class="ri-flashlight-line"></i> Find Best Quality
+        </button>
+      </div>
+
+      <!-- Progress -->
+      <div class="st-status" id="stStatus">
+        <div class="st-bar-wrap"><div class="st-bar" id="stBar"></div></div>
+        <span class="st-msg" id="stMsg">Searching…</span>
+      </div>
+
+      <!-- Result -->
+      <div class="st-result" id="stResult">
+        <span id="stResultTag" class="tag tag-ok">—</span>
+        <span id="stResultMsg" style="color:var(--text-soft);font-size:.78rem">—</span>
+      </div>
+
+    </div><!-- /smart-target-row -->
+
+  </div><!-- /ctrl-card -->
+
+  <!-- Batch file cards -->
+  <div id="fileList"></div>
+
+</div><!-- /page -->
+
+<!-- INFO -->
+<article class="tool-info">
+  <div class="about-tool">
+    <h2><i class="ri-information-line"></i> About PicBlender Image Compressor</h2>
+    <p>PicBlender compresses JPG, PNG and WebP images entirely in your browser — no uploads, no account required. The live preview sits on top so you always see the result, with all controls in a single wide bar below.</p>
+  </div>
+  <div class="how-tool">
+    <h2><i class="ri-list-check-2"></i> How to use</h2>
+    <ul>
+      <li>Click <strong>Browse</strong> or drag an image onto the filename bar</li>
+      <li>Original and compressed appear instantly in the preview above</li>
+      <li>Adjust Quality, Max Width/Height or Format — preview updates in real time</li>
+      <li>Click <strong>Download</strong> to save the compressed file</li>
+    </ul>
+  </div>
+  <div class="why-tool">
+    <h2><i class="ri-bar-chart-line"></i> Why Compress Images?</h2>
+    <ul>
+      <li>Faster website loading speeds</li>
+      <li>Smaller email attachments</li>
+      <li>Optimised photos for social media</li>
+      <li>Less device storage used</li>
+    </ul>
+  </div>
+  <div class="features-tool">
+    <h2><i class="ri-sparkling-line"></i> Key Features</h2>
+    <ul>
+      <li>Live preview always on top — controls always below — one single view</li>
+      <li>Inline file input with filename display and Browse button</li>
+      <li>Supports JPEG, WebP and PNG output</li>
+      <li>100% private — nothing ever leaves your device</li>
+    </ul>
+  </div>
+</article>
+
+<footer class="footer">
+  <p>© 2026 PicBlender. All rights reserved.</p>
+  <p>
+    <a href="index.html">Compress images</a> ·
+    <a href="../convert-image/index.html">Convert image formats</a> ·
+    <a href="../resize-image/index.html">Resize images online</a> ·
+    <a href="../image-to-pdf/index.html">Convert images to PDF</a>
+  </p>
+  <p>All images are processed locally in your browser. We do not upload files.</p>
+</footer>
+
+<script src="../../js/theme.js"></script>
+<script src="../../js/compress.js"></script>
+</body>
+</html>

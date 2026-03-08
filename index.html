@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PicBlender — Free Online Image Tools</title>
+<meta name="description" content="Free online image tools: compress, convert, resize images and convert to PDF — fast, private, browser-based.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--bg-alt:#f2f2f2;--text:#13131a;--text-soft:rgba(19,19,26,.78);--text-muted:rgba(19,19,26,.55);--accent:#0052d9;--accent-alt:#00c6ff;--gradient:linear-gradient(135deg,#005ece,#00c6ff);--border:#dbe1e8;--card-bg:rgba(0,198,255,.08);--card-border:rgba(0,198,255,.35);--font:"Poppins",sans-serif;--radius:16px;--transition:.3s ease}
+body.dark-theme{--bg:#13131a;--bg-alt:#1e1e2e;--text:rgba(255,255,255,.88);--text-soft:rgba(255,255,255,.65);--text-muted:rgba(255,255,255,.4);--accent:#00c6ff;--accent-alt:#00c6ff;--border:rgba(255,255,255,.12);--card-bg:rgba(0,198,255,.06);--card-border:rgba(0,198,255,.25)}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;transition:background var(--transition),color var(--transition);line-height:1.6}
+a{text-decoration:none;color:inherit}
+ul{list-style:none}
+.header{background:var(--bg);position:sticky;top:0;z-index:999;border-bottom:2px solid var(--accent-alt);box-shadow:0 2px 12px rgba(0,198,255,.15);transition:background var(--transition)}
+.navbar{display:flex;align-items:center;justify-content:space-between;padding:.9rem 2rem;max-width:1200px;margin:0 auto;gap:1.5rem}
+.logo{font-size:1.55rem;font-weight:700;letter-spacing:1px;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav-links{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap}
+.nav-links a{font-size:.88rem;font-weight:500;padding:.38rem .85rem;border-radius:50px;color:var(--text);transition:background var(--transition),color var(--transition)}
+.nav-links a:hover{background:var(--gradient);color:#fff;-webkit-text-fill-color:#fff}
+.nav-right{display:flex;align-items:center;gap:.6rem}
+.theme-btn{background:none;border:2px solid var(--accent-alt);border-radius:50%;cursor:pointer;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:var(--accent);transition:background var(--transition),color var(--transition)}
+.theme-btn:hover{background:var(--gradient);color:#fff;border-color:transparent}
+.logout-btn{display:flex;align-items:center;gap:.35rem;font-size:.82rem;font-weight:600;padding:.38rem .85rem;border-radius:50px;border:2px solid var(--accent-alt);background:none;color:var(--accent);cursor:pointer;transition:background var(--transition),color var(--transition)}
+.logout-btn:hover{background:var(--gradient);color:#fff;border-color:transparent;-webkit-text-fill-color:#fff}
+body.dark-theme .logout-btn{color:var(--accent-alt)}
+body.dark-theme .theme-btn .moon-icon{display:none}
+body.dark-theme .theme-btn .sun-icon{display:block}
+.menu-toggle{display:none;background:none;border:2px solid var(--accent-alt);border-radius:50%;width:38px;height:38px;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem;color:var(--accent)}
+
+
+/* TRUST STRIP */
+.trust-strip{background:var(--bg-alt);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:1.4rem 1.5rem;margin-top:2.5rem;transition:background var(--transition)}
+.trust-inner{max-width:900px;margin:0 auto;display:flex;justify-content:center;gap:2.5rem;flex-wrap:wrap}
+.trust-item{display:flex;align-items:center;gap:.5rem;font-size:.88rem;color:var(--text-soft)}
+.trust-item i{font-size:1.1rem;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* TOOLS GRID */
+.tools-section{max-width:980px;margin:0 auto;padding:3rem 1.5rem 2.5rem}
+.section-head{text-align:center;margin-bottom:2.5rem}
+.section-head h2{font-size:clamp(1.5rem,3vw,2rem);font-weight:700;color:var(--text);margin-bottom:.4rem}
+.section-head p{color:var(--text-soft);font-size:.95rem}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.4rem}
+.tool-card{background:var(--card-bg);border:2px solid var(--card-border);border-radius:var(--radius);padding:2rem 1.6rem;text-align:center;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;display:block;text-decoration:none}
+.tool-card:hover{transform:translateY(-6px);box-shadow:0 10px 32px rgba(0,82,217,.18);border-color:var(--accent)}
+.tool-card i{font-size:2.5rem;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:block;margin-bottom:.9rem;transition:transform var(--transition)}
+.tool-card:hover i{transform:scale(1.1)}
+.tool-card h3{color:var(--accent);font-size:1.1rem;font-weight:700;margin-bottom:.5rem}
+body.dark-theme .tool-card h3{color:var(--accent-alt)}
+.tool-card p{font-size:.88rem;color:var(--text-soft);line-height:1.6;margin:0}
+
+/* FOOTER */
+.footer{text-align:center;padding:2rem 1.5rem;background:var(--bg-alt);border-top:2px solid var(--accent-alt);font-size:.88rem;color:var(--text-muted);line-height:1.9;transition:background var(--transition)}
+.footer a{color:var(--accent);font-weight:600}.footer a:hover{color:var(--accent-alt)}
+
+@media(max-width:768px){.navbar{padding:.75rem 1rem}.nav-links{display:none;flex-direction:column;position:fixed;top:62px;left:0;right:0;background:var(--bg);border-bottom:2px solid var(--accent-alt);padding:.7rem 1rem;gap:.3rem;z-index:900;box-shadow:0 4px 12px rgba(0,0,0,.1)}.nav-links.open{display:flex}.menu-toggle{display:flex}.trust-inner{gap:1.2rem}}
+</style>
+<!-- Auth guard — redirect to login if not authenticated -->
+<script>
+  if (!localStorage.getItem('pb-auth')) {
+    window.location.replace('login.html');
+  }
+</script>
+</head>
+<body>
+
+<header class="header">
+  <nav class="navbar">
+    <a href="index.html"><span class="logo">PicBlender</span></a>
+    <div class="nav-links" id="nav-links">
+      <a href="frontend/tools/compress-image/index.html">Compress</a>
+      <a href="frontend/tools/convert-image/index.html">Convert</a>
+      <a href="frontend/tools/resize-image/index.html">Resize</a>
+      <a href="frontend/tools/image-to-pdf/index.html">Image → PDF</a>
+    </div>
+    <div class="nav-right">
+      <button class="theme-btn" id="theme-btn" aria-label="Toggle theme">
+        <i class="ri-sun-line sun-icon"></i>
+        <i class="ri-moon-line moon-icon"></i>
+      </button>
+      <button class="logout-btn" id="logout-btn" aria-label="Sign out" title="Sign out">
+        <i class="ri-logout-box-r-line"></i> Sign out
+      </button>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Menu">
+        <i class="ri-menu-3-line"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+
+
+<section class="tools-section" id="tools">
+  <div class="section-head">
+    <h2>All <span class="highlighter">Image Tools</span></h2>
+    <p>Everything you need to work with images — no software required</p>
+  </div>
+  <div class="tools-grid">
+    <a href="frontend/tools/compress-image/index.html" class="tool-card">
+      <i class="ri-file-zip-line"></i>
+      <h3>Compress Images</h3>
+      <p>Reduce file size without losing quality. Supports JPG, PNG &amp; WebP. Side-by-side preview included.</p>
+    </a>
+    <a href="frontend/tools/convert-image/index.html" class="tool-card">
+      <i class="ri-swap-line"></i>
+      <h3>Convert Images</h3>
+      <p>Convert between JPEG, PNG and WebP instantly. Batch convert multiple images in one go.</p>
+    </a>
+    <a href="frontend/tools/resize-image/index.html" class="tool-card">
+      <i class="ri-fullscreen-line"></i>
+      <h3>Resize Images</h3>
+      <p>Set exact pixel dimensions with aspect ratio lock. Batch resize multiple images at once.</p>
+    </a>
+    <a href="frontend/tools/image-to-pdf/index.html" class="tool-card">
+      <i class="ri-file-pdf-line"></i>
+      <h3>Image → PDF</h3>
+      <p>Combine multiple images into one PDF. Reorder pages, set margins and quality before download.</p>
+    </a>
+  </div>
+</section>
+
+<div class="trust-strip">
+  <div class="trust-inner">
+    <div class="trust-item"><i class="ri-shield-check-line"></i> Files never leave your device</div>
+    <div class="trust-item"><i class="ri-flashlight-line"></i> Instant browser-based processing</div>
+    <div class="trust-item"><i class="ri-price-tag-3-line"></i> Completely free, no limits</div>
+    <div class="trust-item"><i class="ri-smartphone-line"></i> Works on mobile &amp; desktop</div>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>© 2026 PicBlender. All rights reserved.</p>
+  <p>
+    <a href="frontend/tools/compress-image/index.html">Compress images</a> ·
+    <a href="frontend/tools/convert-image/index.html">Convert image formats</a> ·
+    <a href="frontend/tools/resize-image/index.html">Resize images online</a> ·
+    <a href="frontend/tools/image-to-pdf/index.html">Images to PDF</a>
+  </p>
+  <p>All images are processed locally in your browser. We do not upload files. (100% secure)</p>
+</footer>
+<script src="frontend/js/theme.js"></script>
+<script>
+  document.getElementById('logout-btn').addEventListener('click', function() {
+    localStorage.removeItem('pb-auth');
+    window.location.replace('login.html');
+  });
+</script>
+</body>
+</html>

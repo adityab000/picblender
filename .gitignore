@@ -1,0 +1,7 @@
+node_modules/
+.env
+connection.properties
+*.log
+.DS_Store
+Thumbs.db
+npm-debug.log*

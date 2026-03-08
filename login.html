@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In — PicBlender</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css" rel="stylesheet">
+<style>
+
+/* ══════════════════════════════════════════════
+   DESIGN TOKENS  —  matches PicBlender site
+══════════════════════════════════════════════ */
+:root{
+  --bg:#fff;--bg-alt:#f2f2f2;--text:#13131a;
+  --text-soft:rgba(19,19,26,.78);--text-muted:rgba(19,19,26,.55);
+  --accent:#0052d9;--accent-alt:#00c6ff;
+  --gradient:linear-gradient(135deg,#005ece,#00c6ff);
+  --border:#dbe1e8;--card-border:rgba(0,198,255,.35);
+  --font:"Poppins",sans-serif;--radius:14px;--radius-sm:9px;
+  --shadow:0 8px 40px rgba(0,82,217,.13);--t:.22s ease;
+  --ok:#12b76a;--err:#f04438;
+}
+body.dark-theme{
+  --bg:#13131a;--bg-alt:#1e1e2e;
+  --text:rgba(255,255,255,.88);--text-soft:rgba(255,255,255,.65);
+  --text-muted:rgba(255,255,255,.4);
+  --accent:#00c6ff;--accent-alt:#00c6ff;
+  --border:rgba(255,255,255,.12);--card-border:rgba(0,198,255,.25);
+}
+
+/* ══ RESET ══ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--text);
+  min-height:100vh;display:flex;flex-direction:column;
+  transition:background var(--t),color var(--t);
+}
+a{text-decoration:none;color:inherit}
+
+/* ══ HEADER ══ */
+.header{
+  background:var(--bg);border-bottom:2px solid var(--accent-alt);
+  box-shadow:0 2px 14px rgba(0,198,255,.18);
+  position:sticky;top:0;z-index:100;
+  transition:background var(--t);
+}
+.navbar{
+  display:flex;align-items:center;justify-content:space-between;
+  max-width:1100px;margin:0 auto;padding:.9rem 2rem;
+}
+
+/*
+  ★ LOGO — on login.html the logo href points back to login.html
+  Clicking it reloads the login page, NOT the main app.
+*/
+.logo{
+  font-size:1.55rem;font-weight:700;letter-spacing:1px;
+  background:var(--gradient);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;
+  cursor:pointer;
+}
+
+.theme-btn{
+  width:38px;height:38px;border-radius:50%;border:2px solid var(--accent-alt);
+  background:none;cursor:pointer;display:flex;align-items:center;
+  justify-content:center;font-size:1.05rem;color:var(--accent);
+  transition:background var(--t),color var(--t),border-color var(--t);
+}
+.theme-btn:hover{background:var(--gradient);color:#fff;border-color:transparent}
+.theme-btn .sun{display:none}
+body.dark-theme .theme-btn .moon{display:none}
+body.dark-theme .theme-btn .sun{display:block}
+
+/* ══ PAGE ══ */
+.page{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  padding:2.5rem 1.25rem;position:relative;overflow:hidden;
+}
+.page::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 55% at 50% 0%,rgba(0,198,255,.09),transparent 68%);
+}
+
+/* ══ CARD ══ */
+.card{
+  width:100%;max-width:460px;background:var(--bg);
+  border:2px solid var(--card-border);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;position:relative;z-index:1;
+}
+.card-top{
+  background:var(--gradient);padding:1.9rem 2rem 1.7rem;text-align:center;
+}
+.card-top .brand{font-size:1.5rem;font-weight:700;color:#fff;letter-spacing:1px}
+.card-top .tagline{font-size:.82rem;color:rgba(255,255,255,.82);margin-top:.28rem}
+.card-body{padding:2rem 2rem 1.8rem}
+
+/* ══ TABS ══ */
+.tabs{
+  display:flex;background:var(--bg-alt);border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);padding:.28rem;gap:.25rem;margin-bottom:1.75rem;
+}
+.tab{
+  flex:1;padding:.45rem;border-radius:7px;font-size:.85rem;font-weight:600;
+  color:var(--text-muted);border:none;background:none;font-family:var(--font);
+  cursor:pointer;transition:background var(--t),color var(--t);
+}
+.tab.active{background:var(--gradient);color:#fff}
+
+/* ══ PANELS ══ */
+.panel{display:none}.panel.active{display:block}
+
+/* ══ FIELD ══ */
+.field{margin-bottom:1.15rem}
+.field label{
+  display:block;font-size:.72rem;font-weight:700;color:var(--accent);
+  text-transform:uppercase;letter-spacing:.5px;margin-bottom:.38rem;
+}
+body.dark-theme .field label{color:var(--accent-alt)}
+
+.inp-wrap{position:relative;display:flex;align-items:center}
+.inp-ico{
+  position:absolute;left:.85rem;font-size:1rem;
+  color:var(--text-muted);pointer-events:none;
+}
+.inp-wrap input{
+  width:100%;padding:.6rem .9rem .6rem 2.55rem;
+  background:var(--bg);color:var(--text);
+  border:2px solid var(--border);border-radius:var(--radius-sm);
+  font-family:var(--font);font-size:.88rem;outline:none;
+  transition:border-color var(--t),box-shadow var(--t),background var(--t);
+}
+body.dark-theme .inp-wrap input{background:var(--bg-alt)}
+.inp-wrap input:focus{border-color:var(--accent-alt);box-shadow:0 0 0 3px rgba(0,198,255,.13)}
+.inp-wrap input.s-ok {border-color:var(--ok); box-shadow:0 0 0 3px rgba(18,183,106,.11)}
+.inp-wrap input.s-err{border-color:var(--err);box-shadow:0 0 0 3px rgba(240,68,56,.11)}
+
+.eye-btn{
+  position:absolute;right:.8rem;background:none;border:none;
+  cursor:pointer;color:var(--text-muted);font-size:1rem;padding:.2rem;
+  transition:color var(--t);
+}
+.eye-btn:hover{color:var(--accent)}
+
+/* ══ FIELD MESSAGE ══ */
+.fmsg{font-size:.72rem;margin-top:.32rem;min-height:1rem;line-height:1.45}
+.fmsg.ok {color:var(--ok)}
+.fmsg.err{color:var(--err)}
+
+/* ══ PASSWORD STRENGTH BAR ══ */
+.pw-strength{margin-top:.55rem}
+.bar-track{height:5px;border-radius:3px;background:var(--border);overflow:hidden;margin-bottom:.42rem}
+.bar-fill{height:100%;width:0;border-radius:3px;transition:width .3s,background .3s}
+.rules-grid{display:grid;grid-template-columns:1fr 1fr;gap:.22rem .5rem}
+.rule{
+  font-size:.7rem;color:var(--text-muted);
+  display:flex;align-items:center;gap:.32rem;
+  transition:color var(--t);
+}
+.rule.met{color:var(--ok)}
+.rule .dot{
+  width:7px;height:7px;border-radius:50%;flex-shrink:0;
+  background:var(--border);transition:background var(--t);
+}
+.rule.met .dot{background:var(--ok)}
+
+/* ══ GLOBAL ALERT ══ */
+.alert{
+  display:none;align-items:center;gap:.5rem;
+  padding:.6rem .9rem;border-radius:var(--radius-sm);
+  font-size:.8rem;font-weight:600;margin-bottom:1rem;line-height:1.45;
+}
+.alert.err{display:flex;background:rgba(240,68,56,.08);border:1.5px solid rgba(240,68,56,.3);color:var(--err)}
+.alert.ok {display:flex;background:rgba(18,183,106,.08);border:1.5px solid rgba(18,183,106,.3);color:var(--ok)}
+
+/* ══ BUTTON ══ */
+.btn{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:.45rem;
+  background:var(--gradient);color:#fff;border:none;border-radius:50px;
+  padding:.72rem 1.2rem;font-family:var(--font);font-size:.9rem;font-weight:700;
+  cursor:pointer;box-shadow:0 3px 16px rgba(0,82,217,.28);margin-top:1.45rem;
+  transition:opacity var(--t),transform var(--t);
+}
+.btn:hover:not(:disabled){opacity:.88;transform:translateY(-1px)}
+.btn:disabled{opacity:.45;pointer-events:none;transform:none}
+.spin{
+  display:none;width:16px;height:16px;flex-shrink:0;
+  border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;
+  border-radius:50%;animation:spin .55s linear infinite;
+}
+.btn.loading .spin{display:block}
+.btn.loading .lbl{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ══ FOOTER ══ */
+.footer{
+  text-align:center;padding:1.1rem 1.5rem;background:var(--bg-alt);
+  border-top:1px solid var(--border);font-size:.8rem;color:var(--text-muted);
+  transition:background var(--t);
+}
+
+@media(max-width:500px){
+  .navbar{padding:.75rem 1rem}
+  .card-body{padding:1.5rem 1.1rem 1.4rem}
+  .rules-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header class="header">
+  <nav class="navbar">
+
+    <!--
+      ★ Logo href = "login.html"
+        On the login page, clicking the logo reloads login.html.
+        It does NOT redirect to index.html.
+    -->
+    <a href="login.html" class="logo">PicBlender</a>
+
+    <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">
+      <i class="ri-sun-line  sun"></i>
+      <i class="ri-moon-line moon"></i>
+    </button>
+
+  </nav>
+</header>
+
+<!-- ═══ MAIN ═══ -->
+<main class="page">
+  <div class="card">
+
+    <div class="card-top">
+      <div class="brand">PicBlender</div>
+      <div class="tagline">Free online image tools — private &amp; browser‑based</div>
+    </div>
+
+    <div class="card-body">
+
+      <!-- Tab bar -->
+      <div class="tabs">
+        <button class="tab active" id="tabSI" onclick="switchTab('si')">Sign In</button>
+        <button class="tab"        id="tabRG" onclick="switchTab('rg')">Create Account</button>
+      </div>
+
+      <!-- ════ SIGN IN PANEL ════ -->
+      <div class="panel active" id="panelSI">
+
+        <div class="alert" id="siAlert"></div>
+
+        <div class="field">
+          <label for="siEmail">Email Address</label>
+          <div class="inp-wrap">
+            <i class="ri-mail-line inp-ico"></i>
+            <input type="email" id="siEmail" placeholder="yourname@gmail.com"
+                   autocomplete="email" oninput="onEmailInput(this,'siEmailMsg')">
+          </div>
+          <div class="fmsg" id="siEmailMsg"></div>
+        </div>
+
+        <div class="field">
+          <label for="siPass">Password</label>
+          <div class="inp-wrap">
+            <i class="ri-lock-line inp-ico"></i>
+            <input type="password" id="siPass" placeholder="Your password"
+                   autocomplete="current-password" oninput="onPassInput(this,'siPassMsg')">
+            <button class="eye-btn" type="button" onclick="toggleEye('siPass',this)" tabindex="-1">
+              <i class="ri-eye-line"></i>
+            </button>
+          </div>
+          <div class="fmsg" id="siPassMsg"></div>
+        </div>
+
+        <button class="btn" id="siBtn" onclick="doSignIn()">
+          <span class="lbl"><i class="ri-login-circle-line"></i>&nbsp;Sign In</span>
+          <span class="spin"></span>
+        </button>
+
+      </div><!-- /panelSI -->
+
+      <!-- ════ REGISTER PANEL ════ -->
+      <div class="panel" id="panelRG">
+
+        <div class="alert" id="rgAlert"></div>
+
+        <div class="field">
+          <label for="rgEmail">Email Address</label>
+          <div class="inp-wrap">
+            <i class="ri-mail-line inp-ico"></i>
+            <input type="email" id="rgEmail" placeholder="yourname@gmail.com"
+                   autocomplete="email" oninput="onEmailInput(this,'rgEmailMsg')">
+          </div>
+          <div class="fmsg" id="rgEmailMsg"></div>
+        </div>
+
+        <div class="field">
+          <label for="rgPass">Password</label>
+          <div class="inp-wrap">
+            <i class="ri-lock-line inp-ico"></i>
+            <input type="password" id="rgPass" placeholder="Create a strong password"
+                   autocomplete="new-password" oninput="onRegPassInput()">
+            <button class="eye-btn" type="button" onclick="toggleEye('rgPass',this)" tabindex="-1">
+              <i class="ri-eye-line"></i>
+            </button>
+          </div>
+
+          <!-- Strength bar + rule checklist -->
+          <div class="pw-strength">
+            <div class="bar-track"><div class="bar-fill" id="pwBar"></div></div>
+            <div class="rules-grid">
+              <span class="rule" id="r8">  <span class="dot"></span>8+ characters</span>
+              <span class="rule" id="rUp"> <span class="dot"></span>Uppercase (A–Z)</span>
+              <span class="rule" id="rLo"> <span class="dot"></span>Lowercase (a–z)</span>
+              <span class="rule" id="rNum"><span class="dot"></span>Number (0–9)</span>
+              <span class="rule" id="rSym"><span class="dot"></span>Symbol (! @ # …)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="rgConfirm">Confirm Password</label>
+          <div class="inp-wrap">
+            <i class="ri-lock-2-line inp-ico"></i>
+            <input type="password" id="rgConfirm" placeholder="Repeat your password"
+                   autocomplete="new-password" oninput="onConfirmInput()">
+            <button class="eye-btn" type="button" onclick="toggleEye('rgConfirm',this)" tabindex="-1">
+              <i class="ri-eye-line"></i>
+            </button>
+          </div>
+          <div class="fmsg" id="rgConfirmMsg"></div>
+        </div>
+
+        <button class="btn" id="rgBtn" onclick="doRegister()">
+          <span class="lbl"><i class="ri-user-add-line"></i>&nbsp;Create Account</span>
+          <span class="spin"></span>
+        </button>
+
+      </div><!-- /panelRG -->
+
+    </div><!-- /card-body -->
+  </div><!-- /card -->
+</main>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer">
+  <p>© 2026 PicBlender — Images processed locally. We never upload your files.</p>
+</footer>
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   login.html — JavaScript
+   Talks to Express server at /api/login and /api/register
+   Full client-side validation mirrors server-side validation.js
+════════════════════════════════════════════════════════════ */
+
+/* ── Theme ── */
+(function(){
+  var t = localStorage.getItem('pb-theme');
+  if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme:dark)').matches))
+    document.body.classList.add('dark-theme');
+})();
+document.getElementById('themeBtn').onclick = function(){
+  document.body.classList.toggle('dark-theme');
+  localStorage.setItem('pb-theme', document.body.classList.contains('dark-theme')?'dark':'light');
+};
+
+/* ── Tab switching ── */
+function switchTab(t){
+  var si = t==='si';
+  document.getElementById('panelSI').classList.toggle('active',si);
+  document.getElementById('panelRG').classList.toggle('active',!si);
+  document.getElementById('tabSI').classList.toggle('active',si);
+  document.getElementById('tabRG').classList.toggle('active',!si);
+  hideAlert('siAlert'); hideAlert('rgAlert');
+}
+
+/* ── Toggle password visibility ── */
+function toggleEye(id,btn){
+  var el=document.getElementById(id);
+  var show=el.type==='password';
+  el.type=show?'text':'password';
+  btn.querySelector('i').className=show?'ri-eye-off-line':'ri-eye-line';
+}
+
+/* ════════════════════════════════════════════════════════════
+   VALIDATION — same rules as server/validation.js
+════════════════════════════════════════════════════════════ */
+
+/* Email: must end with @gmail.com, specific error per broken rule */
+function validateEmail(val){
+  val=(val||'').trim();
+  if(!val)                   return{ok:false,msg:'Email is required.'};
+  if(!val.includes('@'))     return{ok:false,msg:'Email must include the @ symbol  —  e.g. name@gmail.com'};
+  var p=val.split('@');
+  if(p.length!==2)           return{ok:false,msg:'Email must contain exactly one @ symbol.'};
+  if(p[0].length===0)        return{ok:false,msg:'Enter a username before @gmail.com'};
+  if(p[1]==='')              return{ok:false,msg:'Email is missing a domain — must end with @gmail.com'};
+  if(p[1].toLowerCase()!=='gmail.com')
+                             return{ok:false,msg:'"@'+p[1]+'" is not accepted. Only @gmail.com addresses allowed.'};
+  return{ok:true,msg:'✓ Valid Gmail address'};
+}
+
+/* Password: 8+chars, uppercase, lowercase, number, symbol */
+function validatePassword(val){
+  val=val||'';
+  var rules={len:val.length>=8,up:/[A-Z]/.test(val),lo:/[a-z]/.test(val),num:/[0-9]/.test(val),sym:/[^a-zA-Z0-9]/.test(val)};
+  var errs=[];
+  if(!rules.len) errs.push('at least 8 characters');
+  if(!rules.up)  errs.push('one uppercase letter (A–Z)');
+  if(!rules.lo)  errs.push('one lowercase letter (a–z)');
+  if(!rules.num) errs.push('one number (0–9)');
+  if(!rules.sym) errs.push('one symbol (e.g. @ # ! $)');
+  return{ok:errs.length===0,rules:rules,msg:errs.length?'Needs: '+errs.join(', ')+'.' :'✓ Strong password'};
+}
+
+/* ════════════════════════════════════════════════════════════
+   LIVE INPUT HANDLERS
+════════════════════════════════════════════════════════════ */
+
+/* Live email feedback as user types */
+function onEmailInput(inp,msgId){
+  var v=inp.value;
+  if(!v){setState(inp,'');setMsg(msgId,'','');return;}
+  var r=validateEmail(v);
+  setState(inp,r.ok?'s-ok':'s-err');
+  setMsg(msgId,r.msg,r.ok?'ok':'err');
+}
+
+/* Live password feedback for sign-in (no strength bar) */
+function onPassInput(inp,msgId){
+  var v=inp.value;
+  if(!v){setState(inp,'');setMsg(msgId,'','');return;}
+  var r=validatePassword(v);
+  setState(inp,r.ok?'s-ok':'s-err');
+  setMsg(msgId,r.msg,r.ok?'ok':'err');
+}
+
+/* Live password strength bar + rule dots for register */
+function onRegPassInput(){
+  var v=document.getElementById('rgPass').value;
+  var r=validatePassword(v);
+  var rules=r.rules;
+
+  /* Update each rule dot */
+  setRule('r8',  rules.len);
+  setRule('rUp', rules.up);
+  setRule('rLo', rules.lo);
+  setRule('rNum',rules.num);
+  setRule('rSym',rules.sym);
+
+  /* Strength bar */
+  var score=Object.values(rules).filter(Boolean).length;
+  var pct=v?(score/5*100)+'%':'0%';
+  var colors=['','#f04438','#f79009','#eab308','#22c55e','#12b76a'];
+  var bar=document.getElementById('pwBar');
+  if(bar){bar.style.width=pct;bar.style.background=colors[score]||'';}
+
+  /* Re-check confirm field */
+  onConfirmInput();
+}
+function setRule(id,met){
+  var el=document.getElementById(id);
+  if(el)el.className='rule'+(met?' met':'');
+}
+
+/* Live confirm match */
+function onConfirmInput(){
+  var p=document.getElementById('rgPass').value;
+  var c=document.getElementById('rgConfirm').value;
+  if(!c){setState(document.getElementById('rgConfirm'),'');setMsg('rgConfirmMsg','','');return;}
+  var match=p===c;
+  setState(document.getElementById('rgConfirm'),match?'s-ok':'s-err');
+  setMsg('rgConfirmMsg',match?'✓ Passwords match':'Passwords do not match.',match?'ok':'err');
+}
+
+/* ════════════════════════════════════════════════════════════
+   UI HELPERS
+════════════════════════════════════════════════════════════ */
+function setState(el,cls){el.className=el.className.replace(/\bs-ok\b|\bs-err\b/g,'').trim()+(cls?' '+cls:'');}
+function setMsg(id,txt,cls){var el=document.getElementById(id);if(el){el.textContent=txt;el.className='fmsg'+(cls?' '+cls:'');}}
+function showAlert(id,txt,type){var el=document.getElementById(id);if(el){el.textContent=txt;el.className='alert '+type;}}
+function hideAlert(id){var el=document.getElementById(id);if(el){el.textContent='';el.className='alert';}}
+function setLoad(id,on){var b=document.getElementById(id);if(b){b.classList.toggle('loading',on);b.disabled=on;}}
+
+/* ════════════════════════════════════════════════════════════
+   SIGN IN  —  POST /api/login
+════════════════════════════════════════════════════════════ */
+function doSignIn(){
+  hideAlert('siAlert');
+  var email = document.getElementById('siEmail').value.trim();
+  var pass  = document.getElementById('siPass').value;
+
+  /* Client validation first */
+  var er = validateEmail(email);
+  if(!er.ok){ setState(document.getElementById('siEmail'),'s-err'); setMsg('siEmailMsg',er.msg,'err'); document.getElementById('siEmail').focus(); return; }
+
+  var pr = validatePassword(pass);
+  if(!pr.ok){ setState(document.getElementById('siPass'),'s-err'); setMsg('siPassMsg',pr.msg,'err'); document.getElementById('siPass').focus(); return; }
+
+  setLoad('siBtn',true);
+
+  fetch('/api/login',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({email:email,password:pass})
+  })
+  .then(function(r){return r.json().then(function(d){return{status:r.status,data:d};});})
+  .then(function(res){
+    setLoad('siBtn',false);
+    if(res.data.ok){
+      showAlert('siAlert','✓ Signed in successfully! Redirecting…','ok');
+      localStorage.setItem('pb-auth', '1');
+      setTimeout(function(){window.location.href='index.html';},900);
+    } else {
+      /* Show field-specific error if server sends one */
+      if(res.data.field==='email'){setState(document.getElementById('siEmail'),'s-err');setMsg('siEmailMsg',res.data.error,'err');}
+      else if(res.data.field==='password'){setState(document.getElementById('siPass'),'s-err');setMsg('siPassMsg',res.data.error,'err');}
+      else showAlert('siAlert',res.data.error||'Sign in failed.','err');
+    }
+  })
+  .catch(function(){setLoad('siBtn',false);showAlert('siAlert','Network error — please check your connection and try again.','err');});
+}
+
+/* ════════════════════════════════════════════════════════════
+   REGISTER  —  POST /api/register
+════════════════════════════════════════════════════════════ */
+function doRegister(){
+  hideAlert('rgAlert');
+  var email   = document.getElementById('rgEmail').value.trim();
+  var pass    = document.getElementById('rgPass').value;
+  var confirm = document.getElementById('rgConfirm').value;
+
+  var er = validateEmail(email);
+  if(!er.ok){ setState(document.getElementById('rgEmail'),'s-err'); setMsg('rgEmailMsg',er.msg,'err'); document.getElementById('rgEmail').focus(); return; }
+
+  var pr = validatePassword(pass);
+  if(!pr.ok){ showAlert('rgAlert',pr.msg,'err'); return; }
+
+  if(pass!==confirm){ setState(document.getElementById('rgConfirm'),'s-err'); setMsg('rgConfirmMsg','Passwords do not match.','err'); document.getElementById('rgConfirm').focus(); return; }
+
+  setLoad('rgBtn',true);
+
+  fetch('/api/register',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({email:email,password:pass,confirm:confirm})
+  })
+  .then(function(r){return r.json().then(function(d){return{status:r.status,data:d};});})
+  .then(function(res){
+    setLoad('rgBtn',false);
+    if(res.data.ok){
+      showAlert('rgAlert','✓ Account created! You can now sign in.','ok');
+      setTimeout(function(){switchTab('si');},1500);
+    } else {
+      if(res.data.field==='email'){setState(document.getElementById('rgEmail'),'s-err');setMsg('rgEmailMsg',res.data.error,'err');}
+      else if(res.data.field==='password'){showAlert('rgAlert',res.data.errors?res.data.errors.join(' '):res.data.error,'err');}
+      else if(res.data.field==='confirm'){setState(document.getElementById('rgConfirm'),'s-err');setMsg('rgConfirmMsg',res.data.error,'err');}
+      else showAlert('rgAlert',res.data.error||'Registration failed.','err');
+    }
+  })
+  .catch(function(){setLoad('rgBtn',false);showAlert('rgAlert','Network error — please check your connection and try again.','err');});
+}
+
+/* ── Enter key submits ── */
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Enter')return;
+  if(document.getElementById('panelSI').classList.contains('active'))doSignIn();
+  else doRegister();
+});
+</script>
+</body>
+</html>

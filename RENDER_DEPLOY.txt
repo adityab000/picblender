@@ -1,0 +1,232 @@
+================================================================
+  PicBlender — Render + Clever Cloud Deployment Guide
+  Cost: ₹0 completely free
+  Stack: Node.js Express + MySQL (Clever Cloud) + Render hosting
+================================================================
+
+OVERVIEW
+──────────────────────────────────────────────────────────────
+  Render    → hosts your Node.js Express server (free)
+  CleverCloud → hosts your MySQL database (free)
+  Both connect together using environment variables
+
+⚠️  ONE THING TO KNOW ABOUT RENDER FREE TIER:
+  Your app sleeps after 15 minutes of no traffic.
+  The first visitor after sleeping waits ~30 seconds for it
+  to wake up. After that it runs normally. This is normal
+  on the free plan and not a bug in your code.
+
+================================================================
+  STEP 1 — Push Project to GitHub
+================================================================
+You need a GitHub account. Sign up free at github.com
+
+On your computer, open terminal in the project folder:
+
+  git init
+  git add .
+  git commit -m "PicBlender - Render + Clever Cloud build"
+
+Then:
+  1. Go to github.com → click "+" → "New repository"
+  2. Name it: picblender
+  3. Set it to Public or Private (both work)
+  4. DO NOT check "Add README" (your project already has files)
+  5. Click "Create repository"
+  6. Copy the URL shown (looks like https://github.com/yourname/picblender.git)
+
+Back in terminal:
+  git remote add origin https://github.com/YOURNAME/picblender.git
+  git branch -M main
+  git push -u origin main
+
+✅ Your code is now on GitHub
+
+================================================================
+  STEP 2 — Create Free MySQL on Clever Cloud
+================================================================
+1. Go to https://www.clever-cloud.com
+2. Click "Sign Up" → create a free account (no card needed)
+3. After login → click "Create" → "an add-on"
+4. Choose "MySQL" from the list
+5. Select the FREE plan (called "DEV" or "Shared")
+6. Give it a name: picblender-db
+7. Choose region: Europe (closest free option)
+8. Click "Create add-on"
+
+9. You'll see an INFO tab — open it and note down:
+   ┌─────────────────────────────────────────────────┐
+   │ MYSQL_ADDON_HOST     = bxxxxxxx-mysql...         │  ← DB_HOST
+   │ MYSQL_ADDON_PORT     = 3306                      │  ← DB_PORT
+   │ MYSQL_ADDON_DB       = bxxxxxxx_mysql...         │  ← DB_NAME
+   │ MYSQL_ADDON_USER     = uxxxxxxx                  │  ← DB_USER
+   │ MYSQL_ADDON_PASSWORD = xxxxxxxxxxxx              │  ← DB_PASSWORD
+   └─────────────────────────────────────────────────┘
+   Save these — you will paste them into Render in Step 4.
+
+================================================================
+  STEP 3 — Run the Database Schema on Clever Cloud
+================================================================
+1. In Clever Cloud → your MySQL addon → click "Open phpMyAdmin"
+   (or use the "Expert" tab for a terminal)
+
+2. In phpMyAdmin:
+   • Your database is already selected in the left sidebar
+   • Click the "SQL" tab at the top
+   • Paste the contents of server/schema.sql
+     (SKIP the CREATE DATABASE and USE lines — they are
+      commented out already in this build)
+   • Click "Go"
+   • You should see: "picblender database is ready!"
+
+================================================================
+  STEP 4 — Deploy on Render
+================================================================
+1. Go to https://render.com
+2. Click "Get Started" → sign up with your GitHub account
+   (free, no card needed)
+
+3. Click "New +" → "Web Service"
+
+4. Connect GitHub:
+   • Click "Connect account" → authorize Render to see your repos
+   • Select your "picblender" repository
+   • Click "Connect"
+
+5. Fill in the settings:
+   ┌─────────────────────────────────────────────────┐
+   │ Name          : picblender                       │
+   │ Region        : Singapore (closest to India)     │
+   │ Branch        : main                             │
+   │ Runtime       : Node                             │
+   │ Build Command : npm install                      │
+   │ Start Command : npm start                        │
+   │ Instance Type : Free                             │
+   └─────────────────────────────────────────────────┘
+
+6. Scroll down to "Environment Variables" → click "Add Variable"
+   Add ALL of these one by one:
+
+   Key               Value
+   ──────────────    ──────────────────────────────────────────
+   DB_HOST           (paste MYSQL_ADDON_HOST from Clever Cloud)
+   DB_PORT           3306
+   DB_NAME           (paste MYSQL_ADDON_DB from Clever Cloud)
+   DB_USER           (paste MYSQL_ADDON_USER from Clever Cloud)
+   DB_PASSWORD       (paste MYSQL_ADDON_PASSWORD from Clever Cloud)
+   NODE_ENV          production
+   ALLOWED_ORIGIN    https://picblender.onrender.com
+                     ↑ change "picblender" to whatever name you chose
+
+7. Click "Create Web Service"
+
+Render will now:
+  • Pull your code from GitHub
+  • Run npm install
+  • Run npm start
+  • Give you a live URL like https://picblender.onrender.com
+
+================================================================
+  STEP 5 — Watch the Deploy Logs
+================================================================
+In Render dashboard → your service → "Logs" tab.
+
+You should see:
+  [db.js] No connection.properties — using environment variables
+  [db.js] ✓ Connected to MySQL → bxxxxxxx-mysql...:3306/...
+  ✓ Server running → http://localhost:10000/login.html
+
+If you see a MySQL error:
+  → Double check the DB_HOST, DB_USER, DB_PASSWORD values
+  → Make sure you ran schema.sql in Clever Cloud phpMyAdmin
+
+================================================================
+  STEP 6 — Open Your Live App
+================================================================
+  https://picblender.onrender.com/login.html
+
+  1. Click "Create Account" → register with a @gmail.com email
+  2. Click "Sign In" → login with the same credentials
+  3. You should land on index.html — your app is live! ✅
+
+================================================================
+  STEP 7 — OPTIONAL: Add a Custom Domain (₹99)
+================================================================
+If you want yourdomain.in instead of picblender.onrender.com:
+
+A) Buy a domain:
+   • Go to bigrock.in or godaddy.com/in
+   • Search for yourname.in (₹99-149/year)
+   • Pay via UPI / debit card
+
+B) Connect to Render:
+   • Render dashboard → your service → "Custom Domains"
+   • Click "Add Custom Domain" → type your domain
+   • Render shows you a CNAME record to add
+
+C) Add DNS record:
+   • In BigRock/GoDaddy → DNS Management
+   • Add CNAME record:
+     Name  : www
+     Value : picblender.onrender.com
+   • Save — takes 5-30 minutes to work
+
+================================================================
+  AUTO-DEPLOY ON EVERY PUSH
+================================================================
+Once set up, every time you push code to GitHub:
+
+  git add .
+  git commit -m "my changes"
+  git push
+
+Render automatically detects the push and redeploys. No manual
+steps needed.
+
+================================================================
+  TROUBLESHOOTING
+================================================================
+
+Problem: "Application failed to respond"
+Fix:     App is waking up from sleep — wait 30 seconds, refresh
+
+Problem: "MySQL connection failed"
+Fix:     Check all 5 DB env vars in Render → Environment tab
+         Make sure no extra spaces in the values
+
+Problem: "Cannot find module 'helmet'"  
+Fix:     In Render → your service → "Manual Deploy" → redeploy
+         This forces a fresh npm install
+
+Problem: App shows blank page or 404
+Fix:     Check Start Command is exactly: npm start
+         Check your repo has server/app.js at the right path
+
+Problem: Login works but keeps redirecting to login
+Fix:     Clear browser localStorage:
+         Browser → F12 → Console → type: localStorage.clear()
+         Then try logging in again
+
+================================================================
+  KEEPING YOUR APP AWAKE (optional)
+================================================================
+Render free tier sleeps after 15min. To prevent this, use a
+free uptime monitor to ping your app every 10 minutes:
+
+  • Go to https://uptimerobot.com (free)
+  • Add monitor → HTTP → URL: https://picblender.onrender.com
+  • Set interval: every 5 minutes
+  • This keeps your app always awake at zero cost
+
+================================================================
+  FILE CHANGES MADE FOR RENDER + CLEVER CLOUD
+================================================================
+  server/app.js   — Added trust proxy, 0.0.0.0 binding,
+                    global error handler
+  server/db.js    — Added SSL support (Clever Cloud requires it)
+                    connectionLimit reduced to 5 (free tier limit)
+  render.yaml     — NEW: Render auto-deploy config
+  .env.example    — Updated with Clever Cloud variable names
+  .gitignore      — Updated
+
+================================================================

@@ -1,0 +1,27 @@
+# ================================================================
+#  render.yaml — Render Auto-Deploy Configuration
+#  Render reads this file automatically from your GitHub repo
+#  No manual setup needed in the dashboard if this file exists
+# ================================================================
+
+services:
+  - type: web
+    name: picblender
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_HOST
+        sync: false        # You fill this in Render dashboard
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_NAME
+        sync: false        # You fill this in Render dashboard
+      - key: DB_USER
+        sync: false        # You fill this in Render dashboard
+      - key: DB_PASSWORD
+        sync: false        # You fill this in Render dashboard
+      - key: ALLOWED_ORIGIN
+        sync: false        # Set to your Render URL e.g. https://picblender.onrender.com
